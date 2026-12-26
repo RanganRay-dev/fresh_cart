@@ -1,0 +1,122 @@
+{
+  "aadhaarNumber": "Aadhaar Number",
+  "additionalQuestions": "Additional Questions",
+  "address": "Address",
+  "cancel": "Cancel",
+  "cartLocation": "Cart Location",
+  "chooseFromGallery": "Choose from Gallery",
+  "completeRequiredFields": "Please complete all required fields",
+  "completeYourProfile": "Complete your profile to get started",
+  "createAccount": "Create Account",
+  "createProfile": "Create Profile",
+  "dob": "Date of Birth",
+  "email": "Email",
+  "emailLabel": "Email",
+  "emergencyNumber": "Emergency Number",
+  "english": "English",
+  "enterOtp": "Enter OTP",
+  "enterPhoneNumber": "Enter your phone number to receive an OTP",
+  "fillAllFields": "Please fill all fields",
+  "firstName": "First Name",
+  "forgotPassword": "Forgot Password?",
+  "forgotPasswordInstruction": "Enter your email to receive a password reset link",
+  "forgotPasswordTitle": "Forgot Password",
+  "getCurrentLocation": "Get Current Location",
+  "hindi": "Hindi",
+  "imagePickError": "Failed to pick image",
+  "imageSelected": "Image selected successfully",
+  "invalidAadhaarNumber": "Aadhaar number must be 12 digits",
+  "invalidImageType": "Please select a PNG or JPEG image",
+  "invalidOtp": "Invalid OTP",
+  "invalidPhoneNumber": "Please enter a valid phone number",
+  "joinFreshmart": "Join Freshmart today!",
+  "kannada": "Kannada",
+  "lastName": "Last Name",
+  "location": "Location",
+  "locationFetchError": "Failed to fetch location",
+  "locationFetched": "Location fetched successfully",
+  "locationPermissionDenied": "Location permission denied",
+  "locationPermissionDeniedForever": "Location permissions are permanently denied",
+  "locationServicesDisabled": "Location services are disabled",
+  "loggingInWith": "Logging in with {email}",
+  "@loggingInWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "loginButton": "Login",
+  "malayalam": "Malayalam",
+  "mobileNumber": "Mobile Number",
+  "name": "Name",
+  "next": "Next",
+  "noAccount": "Don't have an account?",
+  "otpSentTo": "OTP sent to {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "password": "Password",
+  "phoneNumber": "Phone Number",
+  "photoPermissionDenied": "Photo or camera permission denied",
+  "previous": "Previous",
+  "profileCreated": "Profile created for {name}",
+  "@profileCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "question1": "Question 1",
+  "question2": "Question 2",
+  "question3": "Question 3",
+  "question4": "Question 4",
+  "question5": "Question 5",
+  "requiredField": "This field is required",
+  "residenceAddress": "Residence Address",
+  "resetLinkSent": "Reset link sent to {email}",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "selectImageSource": "Select Image Source",
+  "selectOnMap": "Select on Map",
+  "selectProfilePhoto": "Select Profile Photo",
+  "sendOtp": "Send OTP",
+  "sendResetLink": "Send Reset Link",
+  "signUp": "Sign Up",
+  "signupFailed": "Signup failed. Please try again.",
+  "signupSuccessful": "Signup successful!",
+  "signingUpWith": "Signing up with {email}",
+  "@signingUpWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "submitProfile": "Submit Profile",
+  "takePhoto": "Take Photo",
+  "tamil": "Tamil",
+  "telugu": "Telugu",
+  "toContinue": "Login to continue",
+  "unknownAddress": "Unknown address",
+  "uploadAadhaar": "Upload Aadhaar Image",
+  "uploadDocuments": "Upload Documents",
+  "uploadPhoto": "Upload Photo",
+  "uploadVoterId": "Upload Voter ID Image",
+  "verifyOtp": "Verify OTP",
+  "verifyPhoneNumber": "Verify Phone Number",
+  "welcomeBack": "Welcome Back",
+  "invalidPhoneNumberFormat": "Invalid phone number format",
+  "quotaExceeded": "SMS quota exceeded",
+  "invalidVerificationCode": "Invalid OTP code",
+  "welcomeHome": "Welcome Home",
+  "welcomeUser": "Welcome, {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "verificationStatus": "Verification Status",
+  "verified": "Verified",
+  "notVerified": "Not Verified"
+}

@@ -1,0 +1,122 @@
+{
+  "aadhaarNumber": "आधार नंबर",
+  "additionalQuestions": "अतिरिक्त प्रश्न",
+  "address": "पता",
+  "cancel": "रद्द करें",
+  "cartLocation": "कार्ट स्थान",
+  "chooseFromGallery": "गैलरी से चुनें",
+  "completeRequiredFields": "कृपया सभी आवश्यक फ़ील्ड भरें",
+  "completeYourProfile": "शुरू करने के लिए अपनी प्रोफ़ाइल पूरी करें",
+  "createAccount": "खाता बनाएं",
+  "createProfile": "प्रोफ़ाइल बनाएं",
+  "dob": "जन्म तिथि",
+  "email": "ईमेल",
+  "emailLabel": "ईमेल",
+  "emergencyNumber": "आपातकालीन नंबर",
+  "english": "अंग्रेजी",
+  "enterOtp": "OTP दर्ज करें",
+  "enterPhoneNumber": "OTP प्राप्त करने के लिए अपना फ़ोन नंबर दर्ज करें",
+  "fillAllFields": "कृपया सभी फ़ील्ड भरें",
+  "firstName": "पहला नाम",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "forgotPasswordInstruction": "पासवर्ड रीसेट लिंक प्राप्त करने के लिए अपना ईमेल दर्ज करें",
+  "forgotPasswordTitle": "पासवर्ड भूल गए",
+  "getCurrentLocation": "वर्तमान स्थान प्राप्त करें",
+  "hindi": "हिंदी",
+  "imagePickError": "छवि चुनने में विफल",
+  "imageSelected": "छवि सफलतापूर्वक चुनी गई",
+  "invalidAadhaarNumber": "आधार नंबर 12 अंकों का होना चाहिए",
+  "invalidImageType": "कृपया PNG या JPEG छवि चुनें",
+  "invalidOtp": "अमान्य OTP",
+  "invalidPhoneNumber": "कृपया एक मान्य फ़ोन नंबर दर्ज करें",
+  "joinFreshmart": "आज ही Freshmart में शामिल हों!",
+  "kannada": "कन्नड़",
+  "lastName": "अंतिम नाम",
+  "location": "स्थान",
+  "locationFetchError": "स्थान प्राप्त करने में विफल",
+  "locationFetched": "स्थान सफलतापूर्वक प्राप्त हुआ",
+  "locationPermissionDenied": "स्थान अनुमति अस्वीकृत",
+  "locationPermissionDeniedForever": "स्थान अनुमतियाँ स्थायी रूप से अस्वीकृत हैं",
+  "locationServicesDisabled": "स्थान सेवाएँ अक्षम हैं",
+  "loggingInWith": "{email} के साथ लॉगिन कर रहे हैं",
+  "@loggingInWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "loginButton": "लॉगिन",
+  "malayalam": "मलयालम",
+  "mobileNumber": "मोबाइल नंबर",
+  "name": "नाम",
+  "next": "अगला",
+  "noAccount": "खाता नहीं है?",
+  "otpSentTo": "{phone} पर OTP भेजा गया",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "password": "पासवर्ड",
+  "phoneNumber": "फ़ोन नंबर",
+  "photoPermissionDenied": "फोटो या कैमरा अनुमति अस्वीकृत",
+  "previous": "पिछला",
+  "profileCreated": "{name} के लिए प्रोफ़ाइल बनाई गई",
+  "@profileCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "question1": "प्रश्न 1",
+  "question2": "प्रश्न 2",
+  "question3": "प्रश्न 3",
+  "question4": "प्रश्न 4",
+  "question5": "प्रश्न 5",
+  "requiredField": "यह फ़ील्ड आवश्यक है",
+  "residenceAddress": "निवास पता",
+  "resetLinkSent": "{email} पर रीसेट लिंक भेजा गया",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "selectImageSource": "छवि स्रोत चुनें",
+  "selectOnMap": "नक्शे पर चुनें",
+  "selectProfilePhoto": "प्रोफ़ाइल फोटो चुनें",
+  "sendOtp": "OTP भेजें",
+  "sendResetLink": "रीसेट लिंक भेजें",
+  "signUp": "साइन अप",
+  "signupFailed": "साइनअप विफल। कृपया पुनः प्रयास करें।",
+  "signupSuccessful": "साइनअप सफल!",
+  "signingUpWith": "{email} के साथ साइन अप कर रहे हैं",
+  "@signingUpWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "submitProfile": "प्रोफ़ाइल सबमिट करें",
+  "takePhoto": "फोटो लें",
+  "tamil": "तमिल",
+  "telugu": "तेलुगु",
+  "toContinue": "जारी रखने के लिए लॉगिन करें",
+  "unknownAddress": "अज्ञात पता",
+  "uploadAadhaar": "आधार छवि अपलोड करें",
+  "uploadDocuments": "दस्तावेज़ अपलोड करें",
+  "uploadPhoto": "फोटो अपलोड करें",
+  "uploadVoterId": "वोटर आईडी छवि अपलोड करें",
+  "verifyOtp": "OTP सत्यापित करें",
+  "verifyPhoneNumber": "फ़ोन नंबर सत्यापित करें",
+  "welcomeBack": "वापस स्वागत है",
+  "invalidPhoneNumberFormat": "अमान्य फ़ोन नंबर प्रारूप",
+  "quotaExceeded": "SMS कोटा पार हो गया",
+  "invalidVerificationCode": "अमान्य OTP कोड",
+  "welcomeHome": "घर में स्वागत है",
+  "welcomeUser": "स्वागत है, {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "verificationStatus": "सत्यापन स्थिति",
+  "verified": "सत्यापित",
+  "notVerified": "सत्यापित नहीं"
+}

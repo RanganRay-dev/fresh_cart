@@ -1,0 +1,122 @@
+{
+  "aadhaarNumber": "ஆதார் எண்",
+  "additionalQuestions": "கூடுதல் கேள்விகள்",
+  "address": "முகவரி",
+  "cancel": "ரத்து செய்",
+  "cartLocation": "வண்டி இருப்பிடம்",
+  "chooseFromGallery": "கேலரியில் இருந்து தேர்ந்தெடு",
+  "completeRequiredFields": "அனைத்து தேவையான புலங்களையும் நிரப்பவும்",
+  "completeYourProfile": "தொடங்குவதற்கு உங்கள் சுயவிவரத்தை நிரப்பவும்",
+  "createAccount": "கணக்கு உருவாக்கு",
+  "createProfile": "சுயவிவரம் உருவாக்கு",
+  "dob": "பிறந்த தேதி",
+  "email": "மின்னஞ்சல்",
+  "emailLabel": "மின்னஞ்சல்",
+  "emergencyNumber": "அவசர எண்",
+  "english": "ஆங்கிலம்",
+  "enterOtp": "OTP உள்ளிடவும்",
+  "enterPhoneNumber": "OTP பெற உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்",
+  "fillAllFields": "அனைத்து புலங்களையும் நிரப்பவும்",
+  "firstName": "முதல் பெயர்",
+  "forgotPassword": "கடவுச்சொல் மறந்துவிட்டதா?",
+  "forgotPasswordInstruction": "கடவுச்சொல் மீட்டமைப்பு இணைப்பு பெற உங்கள் மின்னஞ்சலை உள்ளிடவும்",
+  "forgotPasswordTitle": "கடவுச்சொல் மறந்துவிட்டது",
+  "getCurrentLocation": "தற்போதைய இருப்பிடத்தைப் பெறு",
+  "hindi": "இந்தி",
+  "imagePickError": "படத்தைத் தேர்ந்தெடுக்க முடியவில்லை",
+  "imageSelected": "படம் வெற்றிகரமாக தேர்ந்தெடுக்கப்பட்டது",
+  "invalidAadhaarNumber": "ஆதார் எண் 12 இலக்கங்களாக இருக்க வேண்டும்",
+  "invalidImageType": "PNG அல்லது JPEG படத்தைத் தேர்ந்தெடுக்கவும்",
+  "invalidOtp": "தவறான OTP",
+  "invalidPhoneNumber": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்",
+  "joinFreshmart": "இன்று Freshmart-ல் சேரவும்!",
+  "kannada": "கன்னடம்",
+  "lastName": "கடைசி பெயர்",
+  "location": "இருப்பிடம்",
+  "locationFetchError": "இருப்பிடத்தைப் பெற முடியவில்லை",
+  "locationFetched": "இருப்பிடம் வெற்றிகரமாகப் பெறப்பட்டது",
+  "locationPermissionDenied": "இருப்பிட அனுமதி மறுக்கப்பட்டது",
+  "locationPermissionDeniedForever": "இருப்பிட அனுமதிகள் நிரந்தரமாக மறுக்கப்பட்டன",
+  "locationServicesDisabled": "இருப்பிட சேவைகள் முடக்கப்பட்டுள்ளன",
+  "loggingInWith": "{email} உடன் உள்நுழைகிறது",
+  "@loggingInWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "loginButton": "உள்நுழை",
+  "malayalam": "மலையாளம்",
+  "mobileNumber": "கைபேசி எண்",
+  "name": "பெயர்",
+  "next": "அடுத்து",
+  "noAccount": "கணக்கு இல்லையா?",
+  "otpSentTo": "{phone} க்கு OTP அனுப்பப்பட்டது",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "password": "கடவுச்சொல்",
+  "phoneNumber": "தொலைபேசி எண்",
+  "photoPermissionDenied": "புகைப்படம் அல்லது கேமரா அனுமதி மறுக்கப்பட்டது",
+  "previous": "முந்தைய",
+  "profileCreated": "{name} க்கு சுயவிவரம் உருவாக்கப்பட்டது",
+  "@profileCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "question1": "கேள்வி 1",
+  "question2": "கேள்வி 2",
+  "question3": "கேள்வி 3",
+  "question4": "கேள்வி 4",
+  "question5": "கேள்வி 5",
+  "requiredField": "இந்த புலம் தேவை",
+  "residenceAddress": "வசிப்பிட முகவரி",
+  "resetLinkSent": "{email} க்கு மீட்டமைப்பு இணைப்பு அனுப்பப்பட்டது",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "selectImageSource": "பட மூலத்தைத் தேர்ந்தெடு",
+  "selectOnMap": "வரைபடத்தில் தேர்ந்தெடு",
+  "selectProfilePhoto": "சுயவிவர புகைப்படத்தைத் தேர்ந்தெடு",
+  "sendOtp": "OTP அனுப்பு",
+  "sendResetLink": "மீட்டமைப்பு இணைப்பு அனுப்பு",
+  "signUp": "பதிவு செய்",
+  "signupFailed": "பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
+  "signupSuccessful": "பதிவு வெற்றிகரமாக முடிந்தது!",
+  "signingUpWith": "{email} உடன் பதிவு செய்கிறது",
+  "@signingUpWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "submitProfile": "சுயவிவரத்தை சமர்ப்பி",
+  "takePhoto": "புகைப்படம் எடு",
+  "tamil": "தமிழ்",
+  "telugu": "தெலுங்கு",
+  "toContinue": "தொடர உள்நுழைக",
+  "unknownAddress": "தெரியாத முகவரி",
+  "uploadAadhaar": "ஆதார் படத்தை பதிவேற்று",
+  "uploadDocuments": "ஆவணங்களை பதிவேற்று",
+  "uploadPhoto": "புகைப்படத்தை பதிவேற்று",
+  "uploadVoterId": "வாக்காளர் அடையாள படத்தை பதிவேற்று",
+  "verifyOtp": "OTP ஐ சரிபார்",
+  "verifyPhoneNumber": "தொலைபேசி எண்ணை சரிபார்",
+  "welcomeBack": "மீண்டும் வரவேற்கிறோம்",
+  "invalidPhoneNumberFormat": "தவறான தொலைபேசி எண் வடிவம்",
+  "quotaExceeded": "SMS வரம்பு மீறப்பட்டது",
+  "invalidVerificationCode": "தவறான OTP குறியீடு",
+  "welcomeHome": "வீட்டிற்கு வரவேற்கிறோம்",
+  "welcomeUser": "வரவேற்கிறோம், {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "verificationStatus": "சரிபார்ப்பு நிலை",
+  "verified": "சரிபார்க்கப்பட்டது",
+  "notVerified": "சரிபார்க்கப்படவில்லை"
+}

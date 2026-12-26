@@ -1,0 +1,122 @@
+{
+  "aadhaarNumber": "ಆಧಾರ್ ಸಂಖ್ಯೆ",
+  "additionalQuestions": "ಹೆಚ್ಚುವರಿ ಪ್ರಶ್ನೆಗಳು",
+  "address": "ವಿಳಾಸ",
+  "cancel": "ರದ್ದುಗೊಳಿಸಿ",
+  "cartLocation": "ಕಾರ್ಟ್ ಸ್ಥಳ",
+  "chooseFromGallery": "ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ",
+  "completeRequiredFields": "ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಅಗತ್ಯ ಕ್ಷೇತ್ರಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ",
+  "completeYourProfile": "ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ",
+  "createAccount": "ಖಾತೆ ರಚಿಸಿ",
+  "createProfile": "ಪ್ರೊಫೈಲ್ ರಚಿಸಿ",
+  "dob": "ಜನ್ಮ ದಿನಾಂಕ",
+  "email": "ಇಮೇಲ್",
+  "emailLabel": "ಇಮೇಲ್",
+  "emergencyNumber": "ತುರ್ತು ಸಂಖ್ಯೆ",
+  "english": "ಇಂಗ್ಲಿಷ್",
+  "enterOtp": "OTP ನಮೂದಿಸಿ",
+  "enterPhoneNumber": "OTP ಪಡೆಯಲು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ",
+  "fillAllFields": "ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ",
+  "firstName": "ಮೊದಲ ಹೆಸರು",
+  "forgotPassword": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
+  "forgotPasswordInstruction": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಪಡೆಯಲು ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ",
+  "forgotPasswordTitle": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿದ್ದೀರಿ",
+  "getCurrentLocation": "ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಪಡೆಯಿರಿ",
+  "hindi": "ಹಿಂದಿ",
+  "imagePickError": "ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಲು ವಿಫಲವಾಯಿತು",
+  "imageSelected": "ಚಿತ್ರವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+  "invalidAadhaarNumber": "ಆಧಾರ್ ಸಂಖ್ಯೆ 12 ಅಂಕೆಗಳಾಗಿರಬೇಕು",
+  "invalidImageType": "ದಯವಿಟ್ಟು PNG ಅಥವಾ JPEG ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "invalidOtp": "ಅಮಾನ್ಯ OTP",
+  "invalidPhoneNumber": "ದಯವಿಟ್ಟು ಮಾನ್ಯ ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ",
+  "joinFreshmart": "ಇಂದು Freshmartಗೆ ಸೇರಿಕೊಳ್ಳಿ!",
+  "kannada": "ಕನ್ನಡ",
+  "lastName": "ಕೊನೆಯ ಹೆಸರು",
+  "location": "ಸ್ಥಳ",
+  "locationFetchError": "ಸ್ಥಳವನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಯಿತು",
+  "locationFetched": "ಸ್ಥಳವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪಡೆಯಲಾಗಿದೆ",
+  "locationPermissionDenied": "ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "locationPermissionDeniedForever": "ಸ್ಥಳ ಅನುಮತಿಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "locationServicesDisabled": "ಸ್ಥಳ ಸೇವೆಗಳು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
+  "loggingInWith": "{email} ನೊಂದಿಗೆ ಲಾಗಿನ್ ಆಗುತ್ತಿದೆ",
+  "@loggingInWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "loginButton": "ಲಾಗಿನ್",
+  "malayalam": "ಮಲಯಾಳಂ",
+  "mobileNumber": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+  "name": "ಹೆಸರು",
+  "next": "ಮುಂದೆ",
+  "noAccount": "ಖಾತೆ ಇಲ್ಲವೇ?",
+  "otpSentTo": "{phone} ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "password": "ಪಾಸ್‌ವರ್ಡ್",
+  "phoneNumber": "ಫೋನ್ ಸಂಖ್ಯೆ",
+  "photoPermissionDenied": "ಫೋಟೋ ಅಥವಾ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "previous": "ಹಿಂದಿನ",
+  "profileCreated": "{name} ಗಾಗಿ ಪ್ರೊಫೈಲ್ ರಚಿಸಲಾಗಿದೆ",
+  "@profileCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "question1": "ಪ್ರಶ್ನೆ 1",
+  "question2": "ಪ್ರಶ್ನೆ 2",
+  "question3": "ಪ್ರಶ್ನೆ 3",
+  "question4": "ಪ್ರಶ್ನೆ 4",
+  "question5": "ಪ್ರಶ್ನೆ 5",
+  "requiredField": "ಈ ಕ್ಷೇತ್ರ ಅಗತ್ಯವಾಗಿದೆ",
+  "residenceAddress": "ವಾಸಸ್ಥಳ ವಿಳಾಸ",
+  "resetLinkSent": "{email} ಗೆ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಕಳುಹಿಸಲಾಗಿದೆ",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "selectImageSource": "ಚಿತ್ರ ಮೂಲವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "selectOnMap": "ನಕ್ಷೆಯಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ",
+  "selectProfilePhoto": "ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ",
+  "sendOtp": "OTP ಕಳುಹಿಸಿ",
+  "sendResetLink": "ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಕಳುಹಿಸಿ",
+  "signUp": "ಸೈನ್ ಅಪ್",
+  "signupFailed": "ಸೈನ್‌ಅಪ್ ವಿಫಲವಾಯಿತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "signupSuccessful": "ಸೈನ್‌ಅಪ್ ಯಶಸ್ವಿಯಾಗಿದೆ!",
+  "signingUpWith": "{email} ನೊಂದಿಗೆ ಸೈನ್ ಅಪ್ ಆಗುತ್ತಿದೆ",
+  "@signingUpWith": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "submitProfile": "ಪ್ರೊಫೈಲ್ ಸಲ್ಲಿಸಿ",
+  "takePhoto": "ಫೋಟೋ ತೆಗೆದುಕೊಳ್ಳಿ",
+  "tamil": "ತಮಿಳು",
+  "telugu": "ತೆಲುಗು",
+  "toContinue": "ಮುಂದುವರಿಯಲು ಲಾಗಿನ್ ಮಾಡಿ",
+  "unknownAddress": "ತಿಳಿಯದ ವಿಳಾಸ",
+  "uploadAadhaar": "ಆಧಾರ್ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "uploadDocuments": "ದಾಖಲೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "uploadPhoto": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "uploadVoterId": "ಮತದಾರ ಗುರುತಿನ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "verifyOtp": "OTP ದೃಢೀಕರಿಸಿ",
+  "verifyPhoneNumber": "ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ದೃಢೀಕರಿಸಿ",
+  "welcomeBack": "ಮತ್ತೆ ಸ್ವಾಗತ",
+  "invalidPhoneNumberFormat": "ಅಮಾನ್ಯ ಫೋನ್ ಸಂಖ್ಯೆ ಫಾರ್ಮ್ಯಾಟ್",
+  "quotaExceeded": "SMS ಕೋಟಾ ಮೀರಿದೆ",
+  "invalidVerificationCode": "ಅಮಾನ್ಯ OTP ಕೋಡ್",
+  "welcomeHome": "ಮನೆಗೆ ಸ್ವಾಗತ",
+  "welcomeUser": "ಸ್ವಾಗತ, {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "verificationStatus": "ದೃಢೀಕರಣ ಸ್ಥಿತಿ",
+  "verified": "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+  "notVerified": "ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ"
+}

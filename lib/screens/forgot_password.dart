@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import '../main.dart';
+
+class ForgotPasswordScreen extends StatefulWidget {
+  const ForgotPasswordScreen({super.key});
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with TickerProviderStateMixin {
+  final emailController = TextEditingController();
+
+  String _selectedLanguage = 'en'; // Default to English
+
+  late final List<AnimationController> _controllers;
+  late final List<Animation<double>> _animations;
+
+  final Color primaryColor = Colors.green.shade700;
+  final Color backgroundColorStart = Colors.lightGreen.shade50;
+  final Color backgroundColorEnd = Colors.green.shade100;
+  final Color textFieldFillColor = Colors.white.withOpacity(0.8);
+  final Color textColor = Colors.grey.shade800;
+  final Color lightTextColor = Colors.grey.shade600;
+
+  final List<String> backgroundIcons = [
+    'assets/icons/apple.png',
+    'assets/icons/banana.png',
+    'assets/icons/grape.png',
+    'assets/icons/guava.png',
+    'assets/icons/jackfruit.png',
+    'assets/icons/litchi.png',
+    'assets/icons/mango.png',
+    'assets/icons/orange.png',
+    'assets/icons/papaya.png',
+    'assets/icons/pear.png',
+    'assets/icons/pineapple.png',
+    'assets/icons/pomegranate.png',
+    'assets/icons/watermelon.png',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeAnimations();
+  }
+
+  void _initializeAnimations() {
+    _controllers = [];
+    _animations = [];
+
+    for (int i = 0; i < backgroundIcons.length; i++) {
+      final controller = AnimationController(
+        vsync: this,
+        duration: Duration(seconds: 3 + (i % 3)),
+      )..repeat(reverse: true);
+
+      final animation = Tween<double>(
+        begin: -6.0 - (i.isEven ? 2.0 : 0.0),
+        end: 6.0 + (i.isOdd ? 2.0 : 0.0),
+      ).animate(
+        CurvedAnimation(
+          parent: controller,
+          curve: Curves.easeInOut,
+        ),
+      );
+
+      _controllers.add(controller);
+      _animations.add(animation);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    emailController.dispose();
+    super.dispose();
+  }
+
+  void _recoverPassword(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final email = emailController.text.trim();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.resetLinkSent(email)),
+      ),
+    );
+  }
+
+  Widget _buildBackgroundIcons(Size size) {
+    const double iconSize = 60.0;
+    final List<Offset> positions = [
+      Offset(size.width * 0.1, size.height * 0.1),
+      Offset(size.width * 0.7, size.height * 0.15),
+      Offset(size.width * 0.2, size.height * 0.3),
+      Offset(size.width * 0.8, size.height * 0.35),
+      Offset(size.width * 0.15, size.height * 0.5),
+      Offset(size.width * 0.65, size.height * 0.55),
+      Offset(size.width * 0.25, size.height * 0.7),
+      Offset(size.width * 0.75, size.height * 0.75),
+      Offset(size.width * 0.1, size.height * 0.85),
+      Offset(size.width * 0.6, size.height * 0.9),
+      Offset(size.width * 0.3, size.height * 0.2),
+      Offset(size.width * 0.85, size.height * 0.45),
+      Offset(size.width * 0.4, size.height * 0.65),
+    ];
+
+    return Stack(
+      children: List.generate(backgroundIcons.length, (index) {
+        final position = positions[index];
+        return AnimatedBuilder(
+          animation: _animations[index],
+          builder: (context, child) {
+            return Positioned(
+              top: position.dy + _animations[index].value,
+              left: position.dx,
+              child: Image.asset(
+                backgroundIcons[index],
+                width: iconSize,
+                height: iconSize,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.error, color: Colors.red);
+                },
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = GoogleFonts.latoTextTheme(Theme.of(context).textTheme);
+    final l10n = AppLocalizations.of(context)!;
+    final size = MediaQuery.of(context).size;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.forgotPasswordTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: DropdownButton<String>(
+              value: _selectedLanguage,
+              icon: Icon(Icons.language, color: primaryColor),
+              underline: const SizedBox(),
+              style: textTheme.bodyMedium?.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.bold,
+              ),
+              onChanged: (String? newValue) {
+                if (newValue != null) {
+                  setState(() {
+                    _selectedLanguage = newValue;
+                    MyApp.of(context)?.setLocale(Locale(newValue));
+                  });
+                }
+              },
+              items: [
+                DropdownMenuItem(value: 'en', child: Text(l10n.english)),
+                DropdownMenuItem(value: 'hi', child: Text(l10n.hindi)),
+                DropdownMenuItem(value: 'ml', child: Text(l10n.malayalam)),
+                DropdownMenuItem(value: 'ta', child: Text(l10n.tamil)),
+                DropdownMenuItem(value: 'te', child: Text(l10n.telugu)),
+                DropdownMenuItem(value: 'kn', child: Text(l10n.kannada)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [backgroundColorStart, backgroundColorEnd],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+
+          _buildBackgroundIcons(size),
+
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 40),
+
+                  Icon(
+                    Icons.eco,
+                    size: 70,
+                    color: primaryColor,
+                  ),
+                  const SizedBox(height: 15),
+
+                  Text(
+                    l10n.forgotPasswordTitle,
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
+                    ),
+                  ),
+                  Text(
+                    l10n.forgotPasswordInstruction,
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: lightTextColor,
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  TextField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: l10n.emailLabel,
+                      prefixIcon: Icon(Icons.email_outlined, color: primaryColor),
+                      filled: true,
+                      fillColor: textFieldFillColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: primaryColor, width: 1.5),
+                      ),
+                    ),
+                    style: textTheme.bodyLarge?.copyWith(color: textColor),
+                  ),
+                  const SizedBox(height: 24),
+
+                  ElevatedButton(
+                    onPressed: () => _recoverPassword(context),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 3,
+                    ),
+                    child: Text(
+                      l10n.sendResetLink,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
