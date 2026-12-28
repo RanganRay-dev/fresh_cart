@@ -41,6 +41,9 @@ migrate_working_dir/
 .env.*
 !.env.example
 
+# Local screenshots
+screenshots/
+
 # Symbolication related
 app.*.symbols
 
