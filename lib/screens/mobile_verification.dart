@@ -1,48 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'home_screen.dart';
+import '../services/auth_utils.dart';
+import '../services/api_services.dart';
+import 'create_profile.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MobileVerificationScreen extends StatefulWidget {
   final String name;
   final String email;
+  final ERPNextApiService? apiService;
 
   const MobileVerificationScreen({
     required this.name,
     required this.email,
-    Key? key,
-  }) : super(key: key);
+    this.apiService,
+    super.key,
+  });
 
   @override
-  _MobileVerificationScreenState createState() => _MobileVerificationScreenState();
+  MobileVerificationScreenState createState() =>
+      MobileVerificationScreenState();
 }
 
-class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
+class MobileVerificationScreenState extends State<MobileVerificationScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   bool _isLoading = false;
   String? _verificationId;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final String _testPhoneNumber = "+919901741742"; // Valid Indian test number
-  final String _testOtp = "123456";
+  late final ERPNextApiService _apiService;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiService = widget.apiService ?? ERPNextApiService();
+  }
 
   Future<void> _sendOtp() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _isLoading = true);
-    String rawNumber = _phoneController.text.trim();
-    // Auto-add +91 if not present
-    String phoneNumber = rawNumber.startsWith('+91') ? rawNumber : '+91$rawNumber';
-
-    // Handle test number
-    if (phoneNumber == _testPhoneNumber) {
-      setState(() {
-        _verificationId = 'test_verification_id';
-        _isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Test OTP sent')),
+    final phoneNumber = normalizePhoneNumber(_phoneController.text);
+    if (!isValidPhoneNumber(phoneNumber)) {
+      setState(() => _isLoading = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.invalidPhoneNumberFormat)),
       );
       return;
     }
@@ -51,13 +53,28 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
       await _auth.verifyPhoneNumber(
         phoneNumber: phoneNumber,
         verificationCompleted: (PhoneAuthCredential credential) async {
-          await _auth.signInWithCredential(credential);
-          _createVendorAndNavigate(phoneNumber);
+          try {
+            await _linkPhoneCredential(credential);
+            if (mounted) {
+              await _createVendorAndNavigate(phoneNumber);
+            }
+          } catch (_) {
+            if (!mounted) return;
+            setState(() => _isLoading = false);
+            messenger.showSnackBar(
+              SnackBar(content: Text(l10n.authenticationFailed)),
+            );
+          }
         },
         verificationFailed: (FirebaseAuthException e) {
-          throw Exception(e.message);
+          if (!mounted) return;
+          setState(() => _isLoading = false);
+          messenger.showSnackBar(
+            SnackBar(content: Text(_phoneErrorMessage(e, l10n))),
+          );
         },
         codeSent: (String verificationId, int? resendToken) {
+          if (!mounted) return;
           setState(() {
             _verificationId = verificationId;
             _isLoading = false;
@@ -65,70 +82,92 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
         },
         codeAutoRetrievalTimeout: (String verificationId) {},
       );
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.authenticationFailed)),
       );
     }
   }
 
   Future<void> _verifyOtp() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _isLoading = true);
     final otpCode = _otpController.text.trim();
-    final String phoneNumber = _phoneController.text.startsWith('+91') 
-        ? _phoneController.text.trim() 
-        : '+91${_phoneController.text.trim()}';
-
-    if (_verificationId == 'test_verification_id' && otpCode == _testOtp) {
-      _createVendorAndNavigate(phoneNumber);
-      return;
-    }
+    final phoneNumber = normalizePhoneNumber(_phoneController.text);
 
     try {
       final credential = PhoneAuthProvider.credential(
         verificationId: _verificationId!,
         smsCode: otpCode,
       );
-      await _auth.signInWithCredential(credential);
-      _createVendorAndNavigate(phoneNumber);
+      await _linkPhoneCredential(credential);
+      await _createVendorAndNavigate(phoneNumber);
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Verification failed: ${e.toString()}')),
+      final message = e is FirebaseAuthException
+          ? _phoneErrorMessage(e, l10n)
+          : l10n.authenticationFailed;
+      messenger.showSnackBar(
+        SnackBar(content: Text(message)),
       );
     }
   }
 
+  Future<void> _linkPhoneCredential(PhoneAuthCredential credential) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      await _auth.signInWithCredential(credential);
+      return;
+    }
+    await user.linkWithCredential(credential);
+  }
+
+  String _phoneErrorMessage(
+    FirebaseAuthException error,
+    AppLocalizations l10n,
+  ) {
+    switch (error.code) {
+      case 'invalid-phone-number':
+        return l10n.invalidPhoneNumberFormat;
+      case 'quota-exceeded':
+        return l10n.quotaExceeded;
+      case 'invalid-verification-code':
+        return l10n.invalidVerificationCode;
+      default:
+        return l10n.authenticationFailed;
+    }
+  }
+
   Future<void> _createVendorAndNavigate(String phoneNumber) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     try {
-      final created = await VendorApi.createVendor(
-        widget.name,
-        widget.email,
-        phoneNumber
+      await _apiService.createVendor(
+        name: widget.name,
+        email: widget.email,
+        phone: phoneNumber,
       );
 
-      if (created) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => HomeScreen(
-              name: widget.name,
-              email: widget.email,
-              phone: phoneNumber,
-            ),
+      if (!mounted) return;
+      navigator.pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => CreateProfileScreen(
+            name: widget.name,
+            email: widget.email,
+            phone: phoneNumber,
           ),
-        );
-      } else {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to create vendor profile')),
-        );
-      }
-    } catch (e) {
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.signupFailed)),
       );
     }
   }
@@ -154,9 +193,8 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
             ),
             ElevatedButton(
               onPressed: _isLoading ? null : _sendOtp,
-              child: _isLoading 
-                ? CircularProgressIndicator()
-                : Text(l10n.sendOtp),
+              child:
+                  _isLoading ? CircularProgressIndicator() : Text(l10n.sendOtp),
             ),
             const SizedBox(height: 20),
             TextField(
@@ -168,42 +206,15 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
               ),
             ),
             ElevatedButton(
-              onPressed: (_isLoading || _verificationId == null) ? null : _verifyOtp,
-              child: _isLoading 
-                ? CircularProgressIndicator()
-                : Text(l10n.verifyOtp),
+              onPressed:
+                  (_isLoading || _verificationId == null) ? null : _verifyOtp,
+              child: _isLoading
+                  ? CircularProgressIndicator()
+                  : Text(l10n.verifyOtp),
             ),
           ],
         ),
       ),
     );
-  }
-}
-
-class VendorApi {
-  static Future<bool> createVendor(String name, String email, String phone) async {
-    final url = dotenv.env['ERP_API_URL']!;
-    // final url = 'https://corsproxy.io/?http://fruit-vendor.local:8000/api/resource/Vendor';
-    final apiKey = dotenv.env['ERP_API_KEY']!;
-    
-    try {
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'token $apiKey',
-        },
-        body: jsonEncode({
-          'vendor_name': name,
-          'email': email,
-          'mobile': phone,
-          'verified': 1
-        }),
-      );
-      
-      return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
-      return false;
-    }
   }
 }

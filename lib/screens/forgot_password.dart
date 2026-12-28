@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../main.dart';
+import '../services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  final AuthService? authService;
+
+  const ForgotPasswordScreen({super.key, this.authService});
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with TickerProviderStateMixin {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
+    with TickerProviderStateMixin {
   final emailController = TextEditingController();
 
   String _selectedLanguage = 'en'; // Default to English
 
   late final List<AnimationController> _controllers;
   late final List<Animation<double>> _animations;
+  bool _isLoading = false;
+  late final AuthService _authService;
 
   final Color primaryColor = Colors.green.shade700;
   final Color backgroundColorStart = Colors.lightGreen.shade50;
   final Color backgroundColorEnd = Colors.green.shade100;
-  final Color textFieldFillColor = Colors.white.withOpacity(0.8);
+  final Color textFieldFillColor = Colors.white.withValues(alpha: 0.8);
   final Color textColor = Colors.grey.shade800;
   final Color lightTextColor = Colors.grey.shade600;
 
@@ -44,6 +51,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
   @override
   void initState() {
     super.initState();
+    _authService = widget.authService ?? FirebaseAuthService();
     _initializeAnimations();
   }
 
@@ -81,14 +89,39 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
     super.dispose();
   }
 
-  void _recoverPassword(BuildContext context) {
+  Future<void> _recoverPassword(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     final email = emailController.text.trim();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.resetLinkSent(email)),
-      ),
-    );
+    if (email.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.fillAllFields)),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await _authService.sendPasswordResetEmail(email);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.resetLinkSent(email))),
+      );
+    } on FirebaseAuthException {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.authenticationFailed)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.authenticationFailed)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Widget _buildBackgroundIcons(Size size) {
@@ -185,9 +218,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
               ),
             ),
           ),
-
           _buildBackgroundIcons(size),
-
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
@@ -195,14 +226,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 40),
-
                   Icon(
                     Icons.eco,
                     size: 70,
                     color: primaryColor,
                   ),
                   const SizedBox(height: 15),
-
                   Text(
                     l10n.forgotPasswordTitle,
                     textAlign: TextAlign.center,
@@ -219,13 +248,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                     ),
                   ),
                   const SizedBox(height: 40),
-
                   TextField(
                     controller: emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       labelText: l10n.emailLabel,
-                      prefixIcon: Icon(Icons.email_outlined, color: primaryColor),
+                      prefixIcon:
+                          Icon(Icons.email_outlined, color: primaryColor),
                       filled: true,
                       fillColor: textFieldFillColor,
                       border: OutlineInputBorder(
@@ -240,9 +269,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                     style: textTheme.bodyLarge?.copyWith(color: textColor),
                   ),
                   const SizedBox(height: 24),
-
                   ElevatedButton(
-                    onPressed: () => _recoverPassword(context),
+                    onPressed:
+                        _isLoading ? null : () => _recoverPassword(context),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: primaryColor,
@@ -252,13 +281,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                       ),
                       elevation: 3,
                     ),
-                    child: Text(
-                      l10n.sendResetLink,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            l10n.sendResetLink,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 20),
                 ],

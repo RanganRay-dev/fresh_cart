@@ -1,5 +1,15 @@
 {
   "aadhaarNumber": "ಆಧಾರ್ ಸಂಖ್ಯೆ",
+  "authenticationFailed": "ದೃಢೀಕರಣ ವಿಫಲವಾಗಿದೆ",
+  "addItem": "ವಸ್ತು ಸೇರಿಸಿ",
+  "createOrder": "ಆದೇಶ ರಚಿಸಿ",
+  "invalidOrderItem": "ಮಾನ್ಯ ವಸ್ತು ಕೋಡ್, ಪ್ರಮಾಣ ಮತ್ತು ದರವನ್ನು ನಮೂದಿಸಿ",
+  "itemCode": "ವಸ್ತು ಕೋಡ್ (ಉದಾ. APPLE)",
+  "orderFailed": "ಆದೇಶ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ",
+  "orderPlaced": "ಆದೇಶ ಯಶಸ್ವಿಯಾಗಿ ನೀಡಲಾಗಿದೆ",
+  "placeOrder": "ಆದೇಶ ನೀಡಿ",
+  "quantity": "ಪ್ರಮಾಣ",
+  "rate": "ದರ (ಪ್ರತಿ ಘಟಕ)",
   "additionalQuestions": "ಹೆಚ್ಚುವರಿ ಪ್ರಶ್ನೆಗಳು",
   "address": "ವಿಳಾಸ",
   "cancel": "ರದ್ದುಗೊಳಿಸಿ",
@@ -66,6 +76,7 @@
       "name": {}
     }
   },
+  "profileFailed": "ಪ್ರೊಫೈಲ್ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ",
   "question1": "ಪ್ರಶ್ನೆ 1",
   "question2": "ಪ್ರಶ್ನೆ 2",
   "question3": "ಪ್ರಶ್ನೆ 3",

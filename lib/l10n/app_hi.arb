@@ -1,5 +1,15 @@
 {
   "aadhaarNumber": "आधार नंबर",
+  "authenticationFailed": "प्रमाणीकरण विफल रहा",
+  "addItem": "आइटम जोड़ें",
+  "createOrder": "ऑर्डर बनाएं",
+  "invalidOrderItem": "वैध आइटम कोड, मात्रा और दर दर्ज करें",
+  "itemCode": "आइटम कोड (जैसे APPLE)",
+  "orderFailed": "ऑर्डर देने में विफल",
+  "orderPlaced": "ऑर्डर सफलतापूर्वक दिया गया",
+  "placeOrder": "ऑर्डर दें",
+  "quantity": "मात्रा",
+  "rate": "दर (प्रति इकाई)",
   "additionalQuestions": "अतिरिक्त प्रश्न",
   "address": "पता",
   "cancel": "रद्द करें",
@@ -66,6 +76,7 @@
       "name": {}
     }
   },
+  "profileFailed": "प्रोफ़ाइल बनाने में विफल",
   "question1": "प्रश्न 1",
   "question2": "प्रश्न 2",
   "question3": "प्रश्न 3",

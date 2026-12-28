@@ -5,15 +5,26 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../services/api_services.dart';
+import 'home_screen.dart';
 
 class CreateProfileScreen extends StatefulWidget {
-  const CreateProfileScreen({super.key});
+  final String name;
+  final String email;
+  final String phone;
+
+  const CreateProfileScreen({
+    super.key,
+    required this.name,
+    required this.email,
+    required this.phone,
+  });
 
   @override
-  _CreateProfileScreenState createState() => _CreateProfileScreenState();
+  CreateProfileScreenState createState() => CreateProfileScreenState();
 }
 
-class _CreateProfileScreenState extends State<CreateProfileScreen> {
+class CreateProfileScreenState extends State<CreateProfileScreen> {
   final _formKeyPage1 = GlobalKey<FormState>();
   final _formKeyPage3 = GlobalKey<FormState>();
   final ImagePicker _picker = ImagePicker();
@@ -49,6 +60,20 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
   final _question5Controller = TextEditingController();
 
   bool _isSubmitting = false;
+  final _apiService = ERPNextApiService();
+
+  @override
+  void initState() {
+    super.initState();
+    final nameParts = widget.name.trim().split(RegExp(r'\s+'));
+    _firstNameController.text = nameParts.first;
+    if (nameParts.length > 1) {
+      _lastNameController.text = nameParts.sublist(1).join(' ');
+    }
+    _mobileNumberController.text = widget.phone.startsWith('+91')
+        ? widget.phone.substring(3)
+        : widget.phone;
+  }
 
   @override
   void dispose() {
@@ -71,36 +96,46 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
   Future<void> _pickImage(BuildContext context, String type) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final source = await showDialog<ImageSource>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(l10n.selectImageSource, style: Theme.of(context).textTheme.titleMedium),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          title: Text(l10n.selectImageSource,
+              style: Theme.of(context).textTheme.titleMedium),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, ImageSource.camera),
-              child: Text(l10n.takePhoto, style: const TextStyle(color: Colors.green)),
+              child: Text(l10n.takePhoto,
+                  style: const TextStyle(color: Colors.green)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, ImageSource.gallery),
-              child: Text(l10n.chooseFromGallery, style: const TextStyle(color: Colors.green)),
+              child: Text(l10n.chooseFromGallery,
+                  style: const TextStyle(color: Colors.green)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+              child:
+                  Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
             ),
           ],
         ),
       );
 
+      if (!mounted) return;
       if (source == null) return;
 
       final pickedFile = await _picker.pickImage(source: source);
+      if (!mounted) return;
       if (pickedFile != null) {
         if (kIsWeb) {
           final extension = pickedFile.name.toLowerCase();
-          if (!extension.endsWith('.png') && !extension.endsWith('.jpg') && !extension.endsWith('.jpeg')) {
+          if (!extension.endsWith('.png') &&
+              !extension.endsWith('.jpg') &&
+              !extension.endsWith('.jpeg')) {
             setState(() {
               if (type == 'profile') {
                 _imageError = l10n.invalidImageType;
@@ -128,14 +163,15 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
             _voterIdImageError = null;
           }
         });
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text(l10n.imageSelected),
             backgroundColor: Colors.green,
           ),
         );
       }
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         if (type == 'profile') {
           _imageError = l10n.imagePickError;
@@ -148,7 +184,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
           _voterIdImage = null;
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.imagePickError),
           backgroundColor: Colors.red,
@@ -159,11 +195,13 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
   Future<void> _getCurrentLocation(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _locationError = null;
     });
 
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!mounted) return;
     if (!serviceEnabled) {
       setState(() {
         _locationError = l10n.locationServicesDisabled;
@@ -172,8 +210,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
+    if (!mounted) return;
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
+      if (!mounted) return;
       if (permission == LocationPermission.denied) {
         setState(() {
           _locationError = l10n.locationPermissionDenied;
@@ -191,23 +231,27 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
     try {
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.high),
       );
+      if (!mounted) return;
       setState(() {
         _currentPosition = position;
-        _address = l10n.unknownAddress; // Placeholder; implement geocoding if needed
+        _address =
+            l10n.unknownAddress; // Placeholder; implement geocoding if needed
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.locationFetched),
           backgroundColor: Colors.green,
         ),
       );
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _locationError = l10n.locationFetchError;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.locationFetchError),
           backgroundColor: Colors.red,
@@ -218,33 +262,86 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
   Future<void> _submitProfile(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    if (_formKeyPage1.currentState!.validate() && _formKeyPage3.currentState!.validate()) {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    if (_formKeyPage1.currentState!.validate() &&
+        _formKeyPage3.currentState!.validate()) {
+      if (_aadhaarImage == null || _voterIdImage == null) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.completeRequiredFields),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
       setState(() {
         _isSubmitting = true;
       });
 
       try {
-        // Simulate profile submission (replace with actual API call)
-        await Future.delayed(const Duration(seconds: 2));
-        final name = _firstNameController.text;
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.profileCreated(name)),
-              backgroundColor: Colors.green,
-            ),
+        final firstName = _firstNameController.text.trim();
+        final lastName = _lastNameController.text.trim();
+        final customerName = '$firstName $lastName';
+        await _apiService.createCustomer({
+          'firstName': firstName,
+          'lastName': lastName,
+          'mobileNumber': '+91${_mobileNumberController.text.trim()}',
+          'email': widget.email,
+          'dob': _dobController.text.trim(),
+          'aadhaarNumber': _aadhaarNumberController.text.trim(),
+          'emergencyNumber': '+91${_emergencyNumberController.text.trim()}',
+        });
+
+        await _apiService.uploadFile(
+          _aadhaarImage!,
+          'aadhaar-${widget.email}.jpg',
+          'Customer',
+          customerName,
+          'aadhaar_image',
+        );
+        await _apiService.uploadFile(
+          _voterIdImage!,
+          'voter-id-${widget.email}.jpg',
+          'Customer',
+          customerName,
+          'voter_id_image',
+        );
+        if (_profileImage != null) {
+          await _apiService.uploadFile(
+            _profileImage!,
+            'profile-${widget.email}.jpg',
+            'Customer',
+            customerName,
+            'profile_photo',
           );
-          Navigator.pop(context);
         }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to create profile'),
-              backgroundColor: Colors.red,
+
+        if (!mounted) return;
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.profileCreated(firstName)),
+            backgroundColor: Colors.green,
+          ),
+        );
+        navigator.pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(
+              name: '$firstName $lastName',
+              email: widget.email,
+              phone: widget.phone,
             ),
-          );
-        }
+          ),
+        );
+      } catch (_) {
+        if (!mounted) return;
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.profileFailed),
+            backgroundColor: Colors.red,
+          ),
+        );
       } finally {
         if (mounted) {
           setState(() {
@@ -253,7 +350,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.completeRequiredFields),
           backgroundColor: Colors.red,
@@ -300,7 +397,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.createProfile, style: const TextStyle(color: Colors.white)),
+        title: Text(l10n.createProfile,
+            style: const TextStyle(color: Colors.white)),
         backgroundColor: Colors.green,
         elevation: 0,
       ),
@@ -311,15 +409,19 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(3, (index) => Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4.0),
-                width: 10.0,
-                height: 10.0,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _currentPage == index ? Colors.green : Colors.grey[300],
-                ),
-              )),
+              children: List.generate(
+                  3,
+                  (index) => Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                        width: 10.0,
+                        height: 10.0,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _currentPage == index
+                              ? Colors.green
+                              : Colors.grey[300],
+                        ),
+                      )),
             ),
           ),
           // PageView
@@ -343,7 +445,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       children: [
                         Text(
                           l10n.completeYourProfile,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
                                 color: Colors.green[900],
                                 fontWeight: FontWeight.bold,
                               ),
@@ -356,9 +461,12 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             child: CircleAvatar(
                               radius: 60,
                               backgroundColor: Colors.green[100],
-                              backgroundImage: _profileImage != null ? FileImage(_profileImage!) : null,
+                              backgroundImage: _profileImage != null
+                                  ? FileImage(_profileImage!)
+                                  : null,
                               child: _profileImage == null
-                                  ? Icon(Icons.person, size: 60, color: Colors.green[700])
+                                  ? Icon(Icons.person,
+                                      size: 60, color: Colors.green[700])
                                   : null,
                             ),
                           ),
@@ -378,7 +486,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                           Center(
                             child: Text(
                               _imageError!,
-                              style: const TextStyle(color: Colors.red, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.red, fontSize: 14),
                             ),
                           ),
                         const SizedBox(height: 24),
@@ -393,7 +502,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -416,7 +526,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -439,7 +550,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -466,7 +578,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -492,7 +605,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                               },
                             );
                             if (date != null) {
-                              _dobController.text = date.toIso8601String().split('T')[0];
+                              _dobController.text =
+                                  date.toIso8601String().split('T')[0];
                             }
                           },
                           validator: (value) {
@@ -513,7 +627,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -540,7 +655,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -567,7 +683,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -591,7 +708,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -607,7 +725,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         // Location Button
                         ElevatedButton.icon(
                           onPressed: () => _getCurrentLocation(context),
-                          icon: const Icon(Icons.location_on, color: Colors.white),
+                          icon: const Icon(Icons.location_on,
+                              color: Colors.white),
                           label: Text(
                             l10n.getCurrentLocation,
                             style: const TextStyle(color: Colors.white),
@@ -615,7 +734,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 16.0, horizontal: 24.0),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12.0),
                             ),
@@ -627,7 +747,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: Text(
                               _locationError!,
-                              style: const TextStyle(color: Colors.red, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.red, fontSize: 14),
                             ),
                           ),
                         if (_currentPosition != null) ...[
@@ -654,7 +775,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                     ),
                                     markers: {
                                       Marker(
-                                        markerId: const MarkerId('current_location'),
+                                        markerId:
+                                            const MarkerId('current_location'),
                                         position: LatLng(
                                           _currentPosition!.latitude,
                                           _currentPosition!.longitude,
@@ -677,10 +799,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     children: [
                       Text(
                         l10n.uploadDocuments,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: Colors.green[900],
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  color: Colors.green[900],
+                                  fontWeight: FontWeight.bold,
+                                ),
                       ),
                       const SizedBox(height: 24),
                       // Aadhaar Image
@@ -701,7 +824,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                   : null,
                             ),
                             child: _aadhaarImage == null
-                                ? Icon(Icons.upload_file, size: 60, color: Colors.green[700])
+                                ? Icon(Icons.upload_file,
+                                    size: 60, color: Colors.green[700])
                                 : null,
                           ),
                         ),
@@ -721,7 +845,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         Center(
                           child: Text(
                             _aadhaarImageError!,
-                            style: const TextStyle(color: Colors.red, fontSize: 14),
+                            style: const TextStyle(
+                                color: Colors.red, fontSize: 14),
                           ),
                         ),
                       const SizedBox(height: 24),
@@ -743,7 +868,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                   : null,
                             ),
                             child: _voterIdImage == null
-                                ? Icon(Icons.upload_file, size: 60, color: Colors.green[700])
+                                ? Icon(Icons.upload_file,
+                                    size: 60, color: Colors.green[700])
                                 : null,
                           ),
                         ),
@@ -763,7 +889,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         Center(
                           child: Text(
                             _voterIdImageError!,
-                            style: const TextStyle(color: Colors.red, fontSize: 14),
+                            style: const TextStyle(
+                                color: Colors.red, fontSize: 14),
                           ),
                         ),
                     ],
@@ -779,7 +906,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       children: [
                         Text(
                           l10n.additionalQuestions,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
                                 color: Colors.green[900],
                                 fontWeight: FontWeight.bold,
                               ),
@@ -795,7 +925,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -818,7 +949,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -841,7 +973,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -864,7 +997,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -887,7 +1021,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(color: Colors.green, width: 2.0),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2.0),
                             ),
                             filled: true,
                             fillColor: Colors.green[50],
@@ -918,7 +1053,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.grey[300],
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 16.0, horizontal: 24.0),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.0),
                       ),
@@ -932,11 +1068,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                 else
                   const SizedBox(width: 120),
                 ElevatedButton(
-                  onPressed: _currentPage == 2 ? () => _submitProfile(context) : _nextPage,
+                  onPressed: _currentPage == 2
+                      ? () => _submitProfile(context)
+                      : _nextPage,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16.0, horizontal: 24.0),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.0),
                     ),
@@ -951,7 +1090,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
             ),
           ),
           if (_isSubmitting)
-            const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.green))),
+            const Center(
+                child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.green))),
         ],
       ),
     );

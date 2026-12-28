@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'signup_screen.dart';
 import 'forgot_password.dart';
 import '../main.dart';
+import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final AuthService? authService;
+
+  const LoginScreen({super.key, this.authService});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen>
+    with TickerProviderStateMixin {
   late final TextEditingController emailController;
   late final TextEditingController passwordController;
 
   late final List<AnimationController> _controllers;
   late final List<Animation<double>> _animations;
+  bool _isLoading = false;
+  late final AuthService _authService;
 
   String _selectedLanguage = 'en'; // Default to English
 
@@ -25,8 +32,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   final Color accentColor = Colors.orange.shade700;
   final Color backgroundColorStart = Colors.lightGreen.shade50;
   final Color backgroundColorEnd = Colors.green.shade100;
-  final Color textFieldFillColor = Colors.white.withOpacity(0.8);
-  final Color cardBackgroundColor = Colors.white.withOpacity(0.7);
+  final Color textFieldFillColor = Colors.white.withValues(alpha: 0.8);
+  final Color cardBackgroundColor = Colors.white.withValues(alpha: 0.7);
   final Color textColor = Colors.grey.shade800;
   final Color lightTextColor = Colors.grey.shade600;
 
@@ -49,6 +56,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   @override
   void initState() {
     super.initState();
+    _authService = widget.authService ?? FirebaseAuthService();
     emailController = TextEditingController();
     passwordController = TextEditingController();
     _initializeAnimations();
@@ -89,17 +97,41 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
-  void _login(BuildContext context) {
+  Future<void> _login(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      messenger.showSnackBar(
         SnackBar(content: Text(l10n.fillAllFields)),
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.loggingInWith(emailController.text))),
-    );
+
+    setState(() => _isLoading = true);
+
+    try {
+      final user = await _authService.signIn(email, password);
+      if (user == null) {
+        throw StateError('Firebase did not return a user');
+      }
+    } on FirebaseAuthException {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.authenticationFailed)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.authenticationFailed)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Widget _buildBackgroundIcons(Size size) {
@@ -196,20 +228,17 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
             ),
           ),
-
           _buildBackgroundIcons(size),
-
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 30.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 30.0),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(height: 40),
-
                   Icon(Icons.eco, size: 70, color: primaryColor),
                   const SizedBox(height: 15),
-
                   Text(
                     l10n.welcomeBack,
                     textAlign: TextAlign.center,
@@ -219,7 +248,6 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                     ),
                   ),
                   const SizedBox(height: 8),
-
                   Text(
                     l10n.toContinue,
                     textAlign: TextAlign.center,
@@ -228,17 +256,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                     ),
                   ),
                   const SizedBox(height: 40),
-
                   _buildLoginCard(textTheme, l10n),
-
                   const SizedBox(height: 24),
-
                   _buildLoginButton(textTheme, l10n),
-
                   const SizedBox(height: 20),
-
                   _buildSignupText(textTheme, l10n),
-
                   const SizedBox(height: 20),
                 ],
               ),
@@ -263,24 +285,27 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: _buildInputDecoration(l10n.email, Icons.email_outlined),
+              decoration:
+                  _buildInputDecoration(l10n.email, Icons.email_outlined),
               style: textTheme.bodyLarge?.copyWith(color: textColor),
             ),
             const SizedBox(height: 16),
-
             TextField(
               controller: passwordController,
               obscureText: true,
-              decoration: _buildInputDecoration(l10n.password, Icons.lock_outline),
+              decoration:
+                  _buildInputDecoration(l10n.password, Icons.lock_outline),
               style: textTheme.bodyLarge?.copyWith(color: textColor),
             ),
             const SizedBox(height: 10),
-
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => ForgotPasswordScreen()));
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => ForgotPasswordScreen()));
                 },
                 child: Text(
                   l10n.forgotPassword,
@@ -296,7 +321,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   Widget _buildLoginButton(TextTheme textTheme, AppLocalizations l10n) {
     return ElevatedButton(
-      onPressed: () => _login(context),
+      onPressed: _isLoading ? null : () => _login(context),
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
         backgroundColor: primaryColor,
@@ -306,13 +331,22 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         ),
         elevation: 3,
       ),
-      child: Text(
-        l10n.loginButton,
-        style: textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
+      child: _isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : Text(
+              l10n.loginButton,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
     );
   }
 
@@ -326,7 +360,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         ),
         TextButton(
           onPressed: () {
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const SignupScreen()));
+            Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const SignupScreen()));
           },
           child: Text(
             l10n.signUp,

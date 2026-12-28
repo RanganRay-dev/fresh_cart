@@ -1,5 +1,15 @@
 {
   "aadhaarNumber": "ആധാർ നമ്പർ",
+  "authenticationFailed": "പ്രമാണീകരണം പരാജയപ്പെട്ടു",
+  "addItem": "ഇനം ചേർക്കുക",
+  "createOrder": "ഓർഡർ സൃഷ്ടിക്കുക",
+  "invalidOrderItem": "സാധുവായ ഇനം കോഡ്, അളവ്, നിരക്ക് നൽകുക",
+  "itemCode": "ഇനം കോഡ് (ഉദാ. APPLE)",
+  "orderFailed": "ഓർഡർ നൽകാൻ പരാജയപ്പെട്ടു",
+  "orderPlaced": "ഓർഡർ വിജയകരമായി നൽകിയിരിക്കുന്നു",
+  "placeOrder": "ഓർഡർ നൽകുക",
+  "quantity": "അളവ്",
+  "rate": "നിരക്ക് (ഓരോ യൂണിറ്റും)",
   "additionalQuestions": "അധിക ചോദ്യങ്ങൾ",
   "address": "വിലാസം",
   "cancel": "റദ്ദാക്കുക",
@@ -66,6 +76,7 @@
       "name": {}
     }
   },
+  "profileFailed": "പ്രൊഫൈൽ സൃഷ്ടിക്കാൻ പരാജയപ്പെട്ടു",
   "question1": "ചോദ്യം 1",
   "question2": "ചോദ്യം 2",
   "question3": "ചോദ്യം 3",

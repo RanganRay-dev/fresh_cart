@@ -3,15 +3,15 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:fruit_vendor_app/services/api_services.dart';
 
 class OrderScreen extends StatefulWidget {
-  final String customerEmail; // Passed from logged-in user
+  final String customerEmail;
 
   const OrderScreen({super.key, required this.customerEmail});
 
   @override
-  _OrderScreenState createState() => _OrderScreenState();
+  OrderScreenState createState() => OrderScreenState();
 }
 
-class _OrderScreenState extends State<OrderScreen> {
+class OrderScreenState extends State<OrderScreen> {
   final List<OrderItem> _orderItems = [];
   final _itemController = TextEditingController();
   final _qtyController = TextEditingController();
@@ -19,32 +19,55 @@ class _OrderScreenState extends State<OrderScreen> {
   bool _isLoading = false;
   final _apiService = ERPNextApiService();
 
-  void _addItem() {
-    if (_itemController.text.isNotEmpty &&
-        _qtyController.text.isNotEmpty &&
-        _rateController.text.isNotEmpty) {
-      setState(() {
-        _orderItems.add(OrderItem(
-          itemCode: _itemController.text,
-          quantity: double.parse(_qtyController.text),
-          rate: double.parse(_rateController.text),
-        ));
-        _itemController.clear();
-        _qtyController.clear();
-        _rateController.clear();
-      });
-    }
+  @override
+  void dispose() {
+    _itemController.dispose();
+    _qtyController.dispose();
+    _rateController.dispose();
+    super.dispose();
   }
 
-  Future<void> _placeOrder() async {
-    if (_orderItems.isEmpty) {
+  void _addItem() {
+    final l10n = AppLocalizations.of(context)!;
+    final itemCode = _itemController.text.trim();
+    final quantity = double.tryParse(_qtyController.text.trim());
+    final rate = double.tryParse(_rateController.text.trim());
+
+    if (itemCode.isEmpty ||
+        quantity == null ||
+        rate == null ||
+        quantity <= 0 ||
+        rate <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.fillAllFields)),
+        SnackBar(content: Text(l10n.invalidOrderItem)),
       );
       return;
     }
 
-    setState(() { _isLoading = true; });
+    setState(() {
+      _orderItems.add(
+        OrderItem(itemCode: itemCode, quantity: quantity, rate: rate),
+      );
+      _itemController.clear();
+      _qtyController.clear();
+      _rateController.clear();
+    });
+  }
+
+  Future<void> _placeOrder() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    if (_orderItems.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.fillAllFields)),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
       await _apiService.createFruitOrder(
@@ -52,58 +75,66 @@ class _OrderScreenState extends State<OrderScreen> {
         items: _orderItems.map((item) => item.toJson()).toList(),
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order placed successfully')),
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.orderPlaced)),
       );
-      Navigator.pop(context); // Return to previous screen
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+      navigator.pop();
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.orderFailed)),
       );
     } finally {
-      setState(() { _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.createAccount)),
+      appBar: AppBar(title: Text(l10n.createOrder)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
             TextField(
               controller: _itemController,
-              decoration: InputDecoration(labelText: 'Item Code (e.g., APPLE)'),
+              decoration: InputDecoration(labelText: l10n.itemCode),
             ),
             TextField(
               controller: _qtyController,
-              decoration: InputDecoration(labelText: 'Quantity'),
+              decoration: InputDecoration(labelText: l10n.quantity),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: _rateController,
-              decoration: InputDecoration(labelText: 'Rate (per unit)'),
+              decoration: InputDecoration(labelText: l10n.rate),
               keyboardType: TextInputType.number,
             ),
-            ElevatedButton(onPressed: _addItem, child: Text('Add Item')),
+            ElevatedButton(onPressed: _addItem, child: Text(l10n.addItem)),
             Expanded(
               child: ListView.builder(
                 itemCount: _orderItems.length,
                 itemBuilder: (context, index) {
                   final item = _orderItems[index];
                   return ListTile(
-                    title: Text('${item.itemCode} - ${item.quantity} @ ${item.rate}'),
+                    title: Text(
+                        '${item.itemCode} - ${item.quantity} @ ${item.rate}'),
                   );
                 },
               ),
             ),
             _isLoading
-                ? CircularProgressIndicator()
+                ? const CircularProgressIndicator()
                 : ElevatedButton(
                     onPressed: _placeOrder,
-                    child: Text('Place Order'),
+                    child: Text(l10n.placeOrder),
                   ),
           ],
         ),
@@ -117,7 +148,8 @@ class OrderItem {
   final double quantity;
   final double rate;
 
-  OrderItem({required this.itemCode, required this.quantity, required this.rate});
+  OrderItem(
+      {required this.itemCode, required this.quantity, required this.rate});
 
   Map<String, dynamic> toJson() => {
         'itemCode': itemCode,

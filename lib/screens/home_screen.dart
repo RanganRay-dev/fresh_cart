@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'order_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final String name;
@@ -17,6 +18,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
     final user = FirebaseAuth.instance.currentUser;
     final l10n = AppLocalizations.of(context)!;
     final textTheme = GoogleFonts.latoTextTheme(Theme.of(context).textTheme);
@@ -29,7 +31,7 @@ class HomeScreen extends StatelessWidget {
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              Navigator.popUntil(context, (route) => route.isFirst);
+              navigator.popUntil((route) => route.isFirst);
             },
           )
         ],
@@ -44,8 +46,21 @@ class HomeScreen extends StatelessWidget {
             _buildUserInfoRow(Icons.person, l10n.name, name),
             _buildUserInfoRow(Icons.email, l10n.email, email),
             _buildUserInfoRow(Icons.phone, l10n.phoneNumber, phone),
-            _buildUserInfoRow(Icons.verified_user, l10n.verificationStatus, 
-              user?.phoneNumber != null ? l10n.verified : l10n.notVerified),
+            _buildUserInfoRow(Icons.verified_user, l10n.verificationStatus,
+                user?.phoneNumber != null ? l10n.verified : l10n.notVerified),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => OrderScreen(customerEmail: email),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add_shopping_cart),
+              label: Text(l10n.createOrder),
+            ),
           ],
         ),
       ),
@@ -63,10 +78,9 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: const TextStyle(fontSize: 12)),
-              Text(value, style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold
-              )),
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
             ],
           ),
         ],

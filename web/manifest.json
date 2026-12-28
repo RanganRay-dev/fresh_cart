@@ -1,11 +1,11 @@
 {
-    "name": "fruit_vendor_app",
-    "short_name": "fruit_vendor_app",
+    "name": "Fresh Cart",
+    "short_name": "Fresh Cart",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Fresh Cart fruit vendor application.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

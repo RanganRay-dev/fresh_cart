@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../main.dart';
 import 'mobile_verification.dart';
+import '../services/auth_service.dart';
 
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  final AuthService? authService;
+
+  const SignupScreen({super.key, this.authService});
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMixin {
+class _SignupScreenState extends State<SignupScreen>
+    with TickerProviderStateMixin {
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
   late final List<AnimationController> _controllers;
   late final List<Animation<double>> _animations;
+  bool _isLoading = false;
+  late final AuthService _authService;
 
   final Color primaryColor = Colors.green.shade700;
   final Color backgroundColorStart = Colors.lightGreen.shade50;
@@ -47,6 +54,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
   @override
   void initState() {
     super.initState();
+    _authService = widget.authService ?? FirebaseAuthService();
     _initializeAnimations();
   }
 
@@ -86,14 +94,16 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
     super.dispose();
   }
 
-  void _signup(BuildContext context) {
+  Future<void> _signup(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     final email = emailController.text.trim();
     final name = nameController.text.trim();
-    final password = passwordController.text.trim();
-    final l10n = AppLocalizations.of(context)!;
+    final password = passwordController.text;
 
     if (email.isEmpty || name.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.fillAllFields),
           backgroundColor: Colors.redAccent,
@@ -102,25 +112,57 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
       return;
     }
 
-    // Navigate to MobileVerificationScreen with slide transition
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            MobileVerificationScreen(
-          name: name,
-          email: email,
-          // password: password,
+    setState(() => _isLoading = true);
+
+    try {
+      final user = await _authService.createAccount(email, password);
+      if (user == null) {
+        throw StateError('Firebase did not return a user');
+      }
+      await _authService.updateDisplayName(name);
+
+      if (!mounted) return;
+      navigator.push(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              MobileVerificationScreen(
+            name: name,
+            email: email,
+          ),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            const begin = Offset(1.0, 0.0);
+            const end = Offset.zero;
+            const curve = Curves.easeInOut;
+            var tween =
+                Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
         ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(1.0, 0.0);
-          const end = Offset.zero;
-          const curve = Curves.easeInOut;
-          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-          return SlideTransition(position: animation.drive(tween), child: child);
-        },
-      ),
-    );
+      );
+    } on FirebaseAuthException {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.signupFailed),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.signupFailed),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Widget _buildBackgroundIcons(Size size) {
@@ -249,7 +291,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                   const SizedBox(height: 40),
                   Card(
                     elevation: 2.0,
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.0),
                     ),
@@ -285,7 +327,7 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    onPressed: () => _signup(context),
+                    onPressed: _isLoading ? null : () => _signup(context),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: primaryColor,
@@ -295,13 +337,22 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                       ),
                       elevation: 3,
                     ),
-                    child: Text(
-                      l10n.signUp,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            l10n.signUp,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 20),
                 ],
